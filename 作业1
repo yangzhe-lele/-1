@@ -1,0 +1,90 @@
+hw01/
+├── src/
+│   └── queens.py
+def solve_n_queens(n: int):
+    """
+    使用回溯法求解N皇后问题。
+    返回所有解的列表，每个解是一个列表，表示每一行皇后所在的列索引。
+    """
+    def is_safe(board, row, col):
+        # 检查列冲突
+        for r in range(row):
+            if board[r] == col:
+                return False
+        # 检查主对角线冲突 (r - c == row - col)
+        for r in range(row):
+            if r - board[r] == row - col:
+                return False
+        # 检查副对角线冲突 (r + c == row + col)
+        for r in range(row):
+            if r + board[r] == row + col:
+                return False
+        return True
+
+    def backtrack(board, row):
+        if row == n:
+            # 找到一个解，保存副本
+            solutions.append(board[:])
+            return
+        for col in range(n):
+            if is_safe(board, row, col):
+                board[row] = col
+                backtrack(board, row + 1)
+                # 回溯：无需显式重置，因为下一轮循环会覆盖board[row]
+
+    solutions = []
+    board = [-1] * n
+    backtrack(board, 0)
+    return solutions
+
+
+def count_solutions(n: int):
+    """返回N皇后问题的解的数量。"""
+    return len(solve_n_queens(n))
+├── tests/
+│   └── test_queens.py
+import unittest
+import sys
+import os
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+from src.queens import solve_n_queens, count_solutions
+
+
+class TestQueens(unittest.TestCase):
+    def test_n4_count(self):
+        self.assertEqual(count_solutions(4), 2)
+
+    def test_n4_solutions(self):
+        solutions = solve_n_queens(4)
+        self.assertEqual(len(solutions), 2)
+        # 可以进一步验证每个解的合法性
+        for sol in solutions:
+            self.assertTrue(is_valid_solution(sol, 4))
+
+    def test_n8_count(self):
+        self.assertEqual(count_solutions(8), 92)
+
+    def test_n1_count(self):
+        self.assertEqual(count_solutions(1), 1)
+
+    def test_n2_count(self):
+        self.assertEqual(count_solutions(2), 0)
+
+    def test_n3_count(self):
+        self.assertEqual(count_solutions(3), 0)
+
+
+def is_valid_solution(board, n):
+    """验证一个解是否合法（无皇后互相攻击）"""
+    for i in range(n):
+        for j in range(i+1, n):
+            if board[i] == board[j] or \
+               abs(board[i] - board[j]) == abs(i - j):
+                return False
+    return True
+
+
+if __name__ == '__main__':
+    unittest.main()
+└── README.md
